@@ -1,0 +1,36 @@
+{
+  "name": "beat-maker-manager",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "packages/api",
+    "packages/web"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w packages/api",
+    "dev:web": "npm run dev -w packages/web",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w packages/api",
+    "db:seed": "npm run seed -w packages/api",
+    "setup": "docker compose up -d && sleep 3 && npm run db:migrate && npm run db:seed",
+    "build:shared": "npm run build -w packages/shared",
+    "build:api": "npm run build -w packages/api",
+    "build:web": "npm run build -w packages/web",
+    "build": "npm run build:shared && concurrently \"npm run build:api\" \"npm run build:web\"",
+    "test": "vitest run",
+    "lint": "eslint packages/*/src --ext .js,.jsx",
+    "format": "prettier --write \"packages/*/src/**/*.{js,jsx,json}\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react": "^7.34.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "prettier": "^3.2.5",
+    "vitest": "^1.6.0"
+  }
+}
