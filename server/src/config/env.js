@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
 // Load .env from monorepo root
-dotenv.config({ path: resolve(__dirname, '../../../../.env') })
+dotenv.config({ path: resolve(__dirname, '../../../.env') })
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
