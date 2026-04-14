@@ -28,8 +28,8 @@ Archivo: `public/manifest.json`
 
 ```json
 {
-  "name": "Beat Maker Manager",
-  "short_name": "Beats",
+  "name": "Groovealo",
+  "short_name": "Groovealo",
   "description": "Marketplace de beats. Descubrí, escuchá y reservá.",
   "start_url": "/",
   "display": "standalone",

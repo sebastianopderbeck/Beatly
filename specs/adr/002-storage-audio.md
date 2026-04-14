@@ -20,7 +20,7 @@ Usamos **Cloudflare R2** como object storage para todos los archivos estáticos:
 Un solo bucket con prefijos por tipo:
 
 ```
-beat-maker-manager/
+groovealo/
 ├── masters/
 │   └── {beatmaker_id}/{beat_id}/master.mp3
 ├── previews/
@@ -45,7 +45,7 @@ beat-maker-manager/
 
 ### 1.4 URLs
 
-- **Públicas** (previews, covers, avatars): `https://cdn.beatmakerapp.com/previews/{beatmaker_id}/{beat_id}/preview.mp3`
+- **Públicas** (previews, covers, avatars): `https://cdn.groovealo.com/previews/{beatmaker_id}/{beat_id}/preview.mp3`
 - **Masters**: nunca tienen URL pública. En v1, el beatmaker envía el master manualmente al buyer por mail/WhatsApp. En v2 (checkout online), se generará una **URL firmada temporal** (presigned URL, TTL 1 hora) para descarga post-pago.
 
 ## 2. Pipeline de archivos

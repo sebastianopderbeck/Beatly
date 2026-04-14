@@ -1,28 +1,28 @@
 {
-  "name": "beat-maker-manager",
+  "name": "groovealo",
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "packages/shared",
-    "packages/api",
-    "packages/web"
+    "shared",
+    "server",
+    "app"
   ],
   "scripts": {
-    "dev:api": "npm run dev -w packages/api",
-    "dev:web": "npm run dev -w packages/web",
-    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:server": "npm run dev -w server",
+    "dev:app": "npm run dev -w app",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:app\"",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "db:migrate": "npm run migrate -w packages/api",
-    "db:seed": "npm run seed -w packages/api",
+    "db:migrate": "npm run migrate -w server",
+    "db:seed": "npm run seed -w server",
     "setup": "docker compose up -d && sleep 3 && npm run db:migrate && npm run db:seed",
-    "build:shared": "npm run build -w packages/shared",
-    "build:api": "npm run build -w packages/api",
-    "build:web": "npm run build -w packages/web",
-    "build": "npm run build:shared && concurrently \"npm run build:api\" \"npm run build:web\"",
+    "build:shared": "npm run build -w shared",
+    "build:server": "npm run build -w server",
+    "build:app": "npm run build -w app",
+    "build": "npm run build:shared && concurrently \"npm run build:server\" \"npm run build:app\"",
     "test": "vitest run",
-    "lint": "eslint packages/*/src --ext .js,.jsx",
-    "format": "prettier --write \"packages/*/src/**/*.{js,jsx,json}\""
+    "lint": "eslint {shared,server,app}/src --ext .js,.jsx",
+    "format": "prettier --write \"{shared,server,app}/src/**/*.{js,jsx,json}\""
   },
   "devDependencies": {
     "concurrently": "^8.2.2",

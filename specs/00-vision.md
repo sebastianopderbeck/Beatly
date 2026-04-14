@@ -1,6 +1,6 @@
 # 00 — Visión del producto
 
-> Documento raíz del proyecto **Beat Maker Manager** (nombre tentativo).
+> Documento raíz del proyecto **Groovealo**.
 > Fuente de verdad de *por qué* existe la aplicación. Cualquier feature debe poder trazarse hasta acá.
 
 ---

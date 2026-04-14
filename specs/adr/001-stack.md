@@ -2,7 +2,7 @@
 
 > **Estado:** Aceptada
 > **Fecha:** 2026-04-13
-> **Contexto:** Definir el stack, la estructura de carpetas y las convenciones del proyecto Beat Maker Manager.
+> **Contexto:** Definir el stack, la estructura de carpetas y las convenciones del proyecto Groovealo.
 
 ---
 
@@ -44,72 +44,71 @@
 **Monorepo con workspaces de npm**. Razón: frontend y backend comparten tipos (Zod schemas) y el proyecto es un solo equipo.
 
 ```
-beat-maker-manager/
+groovealo/
 ├── specs/                      ← specs SDD (ya creada)
-├── packages/
-│   ├── shared/                 ← tipos, schemas Zod, constantes
-│   │   ├── src/
-│   │   │   ├── schemas/        ← beat.schema.js, license.schema.js, etc.
-│   │   │   ├── constants/      ← categories, licenseTypes, statuses
-│   │   │   └── index.js
-│   │   └── package.json
-│   ├── api/                    ← backend Node + Express
-│   │   ├── src/
-│   │   │   ├── modules/        ← un módulo por bounded context
-│   │   │   │   ├── auth/
-│   │   │   │   │   ├── auth.routes.js
-│   │   │   │   │   ├── auth.handlers.js
-│   │   │   │   │   ├── auth.service.js
-│   │   │   │   │   └── auth.repository.js
-│   │   │   │   ├── beats/
-│   │   │   │   │   ├── beats.routes.js
-│   │   │   │   │   ├── beats.handlers.js
-│   │   │   │   │   ├── beats.service.js
-│   │   │   │   │   ├── beats.repository.js
-│   │   │   │   │   └── filename-parser.js
-│   │   │   │   ├── licenses/
-│   │   │   │   ├── reservations/
-│   │   │   │   ├── beatmakers/
-│   │   │   │   ├── categories/
-│   │   │   │   └── admin/
-│   │   │   ├── jobs/           ← workers de BullMQ
-│   │   │   │   └── generate-preview.job.js
-│   │   │   ├── middleware/     ← auth, error handler, rate limiter
-│   │   │   ├── storage/        ← adaptador S3/R2
-│   │   │   ├── email/          ← adaptador Resend
-│   │   │   ├── db/
-│   │   │   │   ├── knexfile.js
-│   │   │   │   └── migrations/
-│   │   │   ├── config/         ← env vars, constantes de entorno
-│   │   │   └── app.js          ← setup Express
-│   │   ├── tests/
-│   │   └── package.json
-│   └── web/                    ← frontend React + Vite
-│       ├── public/
-│       │   ├── manifest.json
-│       │   ├── icons/
-│       │   └── offline.html
-│       ├── src/
-│       │   ├── pages/          ← rutas (catálogo, detalle, tienda, dashboard)
-│       │   ├── components/     ← componentes compartidos
-│       │   │   ├── BeatCard/
-│       │   │   ├── PreviewPlayer/
-│       │   │   ├── LicenseSelector/
-│       │   │   ├── ReservationModal/
-│       │   │   ├── FilterBar/
-│       │   │   └── Layout/
-│       │   ├── hooks/          ← custom hooks
-│       │   │   ├── usePreviewPlayer.js
-│       │   │   ├── useCatalog.js
-│       │   │   └── useAuth.js
-│       │   ├── contexts/       ← React contexts
-│       │   │   ├── AuthContext.js
-│       │   │   └── PreviewPlayerContext.js
-│       │   ├── services/       ← API client (fetch wrappers)
-│       │   ├── utils/
-│       │   └── main.jsx
-│       ├── tests/
-│       └── package.json
+├── shared/                     ← tipos, schemas Zod, constantes
+│   ├── src/
+│   │   ├── schemas/            ← beat.schema.js, license.schema.js, etc.
+│   │   ├── constants/          ← categories, licenseTypes, statuses
+│   │   └── index.js
+│   └── package.json
+├── server/                     ← backend Node + Express
+│   ├── src/
+│   │   ├── modules/            ← un módulo por bounded context
+│   │   │   ├── auth/
+│   │   │   │   ├── auth.routes.js
+│   │   │   │   ├── auth.handlers.js
+│   │   │   │   ├── auth.service.js
+│   │   │   │   └── auth.repository.js
+│   │   │   ├── beats/
+│   │   │   │   ├── beats.routes.js
+│   │   │   │   ├── beats.handlers.js
+│   │   │   │   ├── beats.service.js
+│   │   │   │   ├── beats.repository.js
+│   │   │   │   └── filename-parser.js
+│   │   │   ├── licenses/
+│   │   │   ├── reservations/
+│   │   │   ├── beatmakers/
+│   │   │   ├── categories/
+│   │   │   └── admin/
+│   │   ├── jobs/               ← workers de BullMQ
+│   │   │   └── generate-preview.job.js
+│   │   ├── middleware/         ← auth, error handler, rate limiter
+│   │   ├── storage/            ← adaptador S3/R2
+│   │   ├── email/              ← adaptador Resend
+│   │   ├── db/
+│   │   │   ├── knexfile.js
+│   │   │   └── migrations/
+│   │   ├── config/             ← env vars, constantes de entorno
+│   │   └── app.js              ← setup Express
+│   ├── tests/
+│   └── package.json
+├── app/                        ← frontend React + Vite
+│   ├── public/
+│   │   ├── manifest.json
+│   │   ├── icons/
+│   │   └── offline.html
+│   ├── src/
+│   │   ├── pages/              ← rutas (catálogo, detalle, tienda, dashboard)
+│   │   ├── components/         ← componentes compartidos
+│   │   │   ├── BeatCard/
+│   │   │   ├── PreviewPlayer/
+│   │   │   ├── LicenseSelector/
+│   │   │   ├── ReservationModal/
+│   │   │   ├── FilterBar/
+│   │   │   └── Layout/
+│   │   ├── hooks/              ← custom hooks
+│   │   │   ├── usePreviewPlayer.js
+│   │   │   ├── useCatalog.js
+│   │   │   └── useAuth.js
+│   │   ├── contexts/           ← React contexts
+│   │   │   ├── AuthContext.js
+│   │   │   └── PreviewPlayerContext.js
+│   │   ├── services/           ← API client (fetch wrappers)
+│   │   ├── utils/
+│   │   └── main.jsx
+│   ├── tests/
+│   └── package.json
 ├── .env.example
 ├── .eslintrc.js
 ├── .prettierrc

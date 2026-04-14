@@ -121,7 +121,7 @@ Se envía siempre, incluso si el canal elegido fue WhatsApp (para tener trazabil
 Asunto: `Nueva reserva: {beat.title} — {license.type}`
 Cuerpo (plano o HTML simple):
 ```
-Nueva reserva en Beat Maker Manager
+Nueva reserva en Groovealo
 
 Beat: {beat.title} ({category})
 Licencia: {license.type} — {price} {currency}
