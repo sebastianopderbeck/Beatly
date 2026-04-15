@@ -85,8 +85,15 @@ export const handleCreateBeat = async (req, res, next) => {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
 
-    const { title, category_id, bpm, cover_upload_id, master_upload_id, preview_start_seconds } =
-      req.body
+    const {
+      title,
+      category_id,
+      bpm,
+      cover_upload_id,
+      master_upload_id,
+      preview_start_seconds,
+      preview_finish_seconds,
+    } = req.body
 
     const beatmakerId = req.user.sub
 
@@ -144,6 +151,7 @@ export const handleCreateBeat = async (req, res, next) => {
       preview_url: previewUrl,
       master_storage_key: masterStorageKey,
       preview_start_seconds: preview_start_seconds || 30,
+      preview_finish_seconds: preview_finish_seconds || (preview_start_seconds || 30) + 15,
     })
 
     // Create licenses if provided
@@ -219,6 +227,54 @@ export const handleUnpublishBeat = async (req, res, next) => {
 
     const updated = await repo.update(beat.id, { status: 'unpublished' })
     res.json(updated)
+  } catch (err) {
+    next(err)
+  }
+}
+
+export const handleDeleteBeat = async (req, res, next) => {
+  try {
+    const beat = await repo.findById(req.params.id)
+    if (!beat) throw new AppError('beat_not_found', 'Beat no encontrado', 404)
+    if (beat.beatmaker_id !== req.user.sub) throw new AppError('forbidden', 'No es tu beat', 403)
+
+    if (beat.status === 'published') {
+      throw new AppError(
+        'beat_published',
+        'Despublicá el beat antes de eliminarlo.',
+        422,
+      )
+    }
+    if (beat.status === 'sold_exclusive') {
+      throw new AppError(
+        'beat_sold',
+        'No se puede eliminar un beat vendido como exclusivo.',
+        422,
+      )
+    }
+
+    const hasReservations = await repo.hasActiveReservations(beat.id)
+    if (hasReservations) {
+      throw new AppError(
+        'beat_has_reservations',
+        'No se puede eliminar un beat con reservas activas.',
+        422,
+      )
+    }
+
+    // Clean up storage files
+    if (beat.master_storage_key) await storage.delete(beat.master_storage_key)
+    if (beat.preview_url) {
+      const previewKey = beat.preview_url.replace('/api/v1/public/files/', '')
+      await storage.delete(previewKey)
+    }
+    if (beat.cover_url) {
+      const coverKey = beat.cover_url.replace('/api/v1/public/files/', '')
+      await storage.delete(coverKey)
+    }
+
+    await repo.deleteById(beat.id)
+    res.status(204).end()
   } catch (err) {
     next(err)
   }

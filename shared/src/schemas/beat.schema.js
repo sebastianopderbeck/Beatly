@@ -8,6 +8,11 @@ const createBeatBody = z.object({
   cover_upload_id: z.string().uuid(),
   master_upload_id: z.string().uuid(),
   preview_start_seconds: z.number().int().min(0).default(LIMITS.DEFAULT_PREVIEW_START_SECONDS),
+  preview_finish_seconds: z
+    .number()
+    .int()
+    .min(0)
+    .default(LIMITS.DEFAULT_PREVIEW_START_SECONDS + LIMITS.PREVIEW_DURATION_SECONDS),
   licenses: z
     .array(
       z.object({
@@ -25,6 +30,7 @@ const updateBeatBody = z.object({
   category_id: z.string().uuid().optional(),
   bpm: z.number().int().min(LIMITS.MIN_BPM).max(LIMITS.MAX_BPM).optional().nullable(),
   preview_start_seconds: z.number().int().min(0).optional(),
+  preview_finish_seconds: z.number().int().min(0).optional(),
 })
 
 const catalogQuery = z.object({

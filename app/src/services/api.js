@@ -127,6 +127,7 @@ export const beatmakerApi = {
     request(`/me/beats/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   publishBeat: (id) => request(`/me/beats/${id}/publish`, { method: 'POST' }),
   unpublishBeat: (id) => request(`/me/beats/${id}/unpublish`, { method: 'POST' }),
+  deleteBeat: (id) => request(`/me/beats/${id}`, { method: 'DELETE' }),
   getMyReservations: (params) => {
     const query = new URLSearchParams(params).toString()
     return request(`/me/reservations?${query}`)

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import {
   Box,
   Typography,
@@ -173,9 +173,113 @@ const FilesStep = ({ audioFile, setAudioFile, coverFile, setCoverFile, parsedFil
 }
 
 // === Step 2: Metadata ===
-const MetadataStep = ({ metadata, setMetadata, categories }) => {
+const MIN_PREVIEW = 5
+const MAX_PREVIEW = 15
+
+const MetadataStep = ({ metadata, setMetadata, categories, audioFile }) => {
+  const audioRef = useRef(null)
+  const [audioDuration, setAudioDuration] = useState(0)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [currentTime, setCurrentTime] = useState(0)
+
+  useEffect(() => {
+    if (!audioFile) return
+
+    const url = URL.createObjectURL(audioFile)
+    const audio = new Audio(url)
+    audioRef.current = audio
+
+    const onLoaded = () => {
+      const dur = Math.floor(audio.duration)
+      setAudioDuration(dur)
+      setMetadata((prev) => {
+        const clampedStart = Math.min(prev.preview_start_seconds, dur - MIN_PREVIEW)
+        const clampedFinish = Math.min(prev.preview_finish_seconds, dur)
+        return {
+          ...prev,
+          preview_start_seconds: Math.max(0, clampedStart),
+          preview_finish_seconds: Math.max(clampedStart + MIN_PREVIEW, clampedFinish),
+        }
+      })
+    }
+    const onTimeUpdate = () => setCurrentTime(audio.currentTime)
+    const onEnded = () => setIsPlaying(false)
+
+    audio.addEventListener('loadedmetadata', onLoaded)
+    audio.addEventListener('timeupdate', onTimeUpdate)
+    audio.addEventListener('ended', onEnded)
+
+    return () => {
+      audio.pause()
+      audio.removeEventListener('loadedmetadata', onLoaded)
+      audio.removeEventListener('timeupdate', onTimeUpdate)
+      audio.removeEventListener('ended', onEnded)
+      URL.revokeObjectURL(url)
+      audioRef.current = null
+    }
+  }, [audioFile, setMetadata])
+
+  // Stop playback when reaching the end of the preview window
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio || !isPlaying) return
+
+    if (currentTime >= metadata.preview_finish_seconds) {
+      audio.pause()
+      setIsPlaying(false)
+    }
+  }, [currentTime, metadata.preview_finish_seconds, isPlaying])
+
+  const handleSliderChange = (_, value) => {
+    const [rawStart, rawFinish] = value
+    const prev = [metadata.preview_start_seconds, metadata.preview_finish_seconds]
+    const movedStart = rawStart !== prev[0]
+
+    let start = rawStart
+    let finish = rawFinish
+
+    if (movedStart) {
+      // User dragged the start thumb — keep gap, shift finish
+      const gap = Math.min(MAX_PREVIEW, Math.max(MIN_PREVIEW, prev[1] - prev[0]))
+      start = Math.min(rawStart, audioDuration - MIN_PREVIEW)
+      finish = Math.min(start + gap, audioDuration)
+      if (finish - start < MIN_PREVIEW) start = finish - MIN_PREVIEW
+    } else {
+      // User dragged the finish thumb — clamp the gap
+      finish = Math.min(rawFinish, audioDuration)
+      if (finish - start > MAX_PREVIEW) finish = start + MAX_PREVIEW
+      if (finish - start < MIN_PREVIEW) finish = start + MIN_PREVIEW
+    }
+
+    setMetadata((prev) => ({
+      ...prev,
+      preview_start_seconds: Math.max(0, start),
+      preview_finish_seconds: Math.min(finish, audioDuration),
+    }))
+  }
+
+  const togglePlayback = () => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    if (isPlaying) {
+      audio.pause()
+      setIsPlaying(false)
+    } else {
+      audio.currentTime = metadata.preview_start_seconds
+      audio.play().catch(() => {})
+      setIsPlaying(true)
+    }
+  }
+
   const handleChange = (field) => (e) =>
     setMetadata((prev) => ({ ...prev, [field]: e.target.value }))
+
+  const previewDuration = metadata.preview_finish_seconds - metadata.preview_start_seconds
+  const previewProgress =
+    isPlaying && previewDuration > 0
+      ? ((currentTime - metadata.preview_start_seconds) / previewDuration) * 100
+      : 0
 
   return (
     <Stack spacing={3}>
@@ -203,27 +307,68 @@ const MetadataStep = ({ metadata, setMetadata, categories }) => {
         value={metadata.bpm}
         onChange={handleChange('bpm')}
       />
-      <Box>
-        <Typography variant="subtitle2" gutterBottom>
-          Inicio de la preview (segundo {metadata.preview_start_seconds})
-        </Typography>
-        <Slider
-          value={metadata.preview_start_seconds}
-          onChange={(_, v) => setMetadata((prev) => ({ ...prev, preview_start_seconds: v }))}
-          min={0}
-          max={180}
-          valueLabelDisplay="auto"
-          marks={[
-            { value: 0, label: '0s' },
-            { value: 30, label: '30s' },
-            { value: 60, label: '60s' },
-            { value: 120, label: '120s' },
-          ]}
-        />
-        <Typography variant="caption" color="text.secondary">
-          La preview durará 15 segundos a partir de este punto.
-        </Typography>
-      </Box>
+
+      {/* Preview selector */}
+      <Card variant="outlined" sx={{ p: 2 }}>
+        <Stack spacing={2}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center">
+            <Typography variant="subtitle2">
+              Seleccioná el fragmento de preview ({MIN_PREVIEW}s — {MAX_PREVIEW}s)
+            </Typography>
+            {audioFile && (
+              <IconButton onClick={togglePlayback} size="small" color="primary">
+                {isPlaying ? <Pause /> : <PlayArrow />}
+              </IconButton>
+            )}
+          </Stack>
+
+          {audioDuration > 0 ? (
+            <>
+              <Slider
+                value={[metadata.preview_start_seconds, metadata.preview_finish_seconds]}
+                onChange={handleSliderChange}
+                min={0}
+                max={audioDuration}
+                valueLabelDisplay="auto"
+                valueLabelFormat={(v) => `${v}s`}
+                disableSwap
+                marks={[
+                  { value: 0, label: '0s' },
+                  ...(audioDuration >= 30 ? [{ value: 30, label: '30s' }] : []),
+                  ...(audioDuration >= 60 ? [{ value: 60, label: '60s' }] : []),
+                  ...(audioDuration >= 120 ? [{ value: 120, label: '120s' }] : []),
+                  { value: audioDuration, label: `${audioDuration}s` },
+                ]}
+              />
+
+              {/* Mini progress bar for the current preview playback */}
+              {isPlaying && (
+                <Box sx={{ width: '100%', height: 4, bgcolor: 'action.hover', borderRadius: 2 }}>
+                  <Box
+                    sx={{
+                      width: `${Math.min(100, Math.max(0, previewProgress))}%`,
+                      height: '100%',
+                      bgcolor: 'primary.main',
+                      borderRadius: 2,
+                      transition: 'width 0.3s linear',
+                    }}
+                  />
+                </Box>
+              )}
+
+              <Typography variant="caption" color="text.secondary">
+                Preview: {metadata.preview_start_seconds}s — {metadata.preview_finish_seconds}s
+                {' '}({previewDuration}s) · Duración total: {audioDuration}s.
+                Mové los puntos para ajustar y escuchar en vivo.
+              </Typography>
+            </>
+          ) : (
+            <Typography variant="caption" color="text.secondary">
+              Cargando audio...
+            </Typography>
+          )}
+        </Stack>
+      </Card>
     </Stack>
   )
 }
@@ -339,6 +484,7 @@ const UploadBeatPage = () => {
     category_id: '',
     bpm: '',
     preview_start_seconds: 30,
+    preview_finish_seconds: 45,
   })
 
   // Step 3 state
@@ -400,6 +546,7 @@ const UploadBeatPage = () => {
         cover_upload_id: coverResult.upload_id,
         master_upload_id: audioResult.upload_id,
         preview_start_seconds: metadata.preview_start_seconds,
+        preview_finish_seconds: metadata.preview_finish_seconds,
         licenses: licenses.map((l) => ({
           type: l.type,
           price_amount: parseFloat(l.price_amount),
@@ -457,6 +604,7 @@ const UploadBeatPage = () => {
           metadata={metadata}
           setMetadata={setMetadata}
           categories={categories}
+          audioFile={audioFile}
         />
       )}
       {activeStep === 2 && <LicensesStep licenses={licenses} setLicenses={setLicenses} />}

@@ -105,3 +105,13 @@ export const getLicensesForBeat = (beatId) =>
 
 export const getLicensesForBeats = (beatIds) =>
   db('licenses').whereIn('beat_id', beatIds).andWhere('is_active', true).orderBy('price_amount', 'asc')
+
+export const hasActiveReservations = (beatId) =>
+  db('reservations')
+    .where({ beat_id: beatId })
+    .whereNot('status', 'cancelled')
+    .count('id as total')
+    .first()
+    .then((r) => parseInt(r.total, 10) > 0)
+
+export const deleteById = (id) => db('beats').where({ id }).del()

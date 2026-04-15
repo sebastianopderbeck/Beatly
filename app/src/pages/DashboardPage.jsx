@@ -443,9 +443,12 @@ const DashboardPage = () => {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">Hola, {user?.display_name || 'Beatmaker'}</Typography>
-        <Button
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', mb: 3, mt: 3 }}>
+          <Tabs value={tab} onChange={(_, v) => setTab(v)}>
+              <Tab label="Mis beats" />
+              <Tab label="Reservas" />
+          </Tabs>
+          <Button
           variant="contained"
           startIcon={<Add />}
           onClick={() => navigate('/dashboard/upload')}
@@ -454,10 +457,7 @@ const DashboardPage = () => {
         </Button>
       </Box>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3 }}>
-        <Tab label="Mis beats" />
-        <Tab label="Reservas" />
-      </Tabs>
+
 
       {tab === 0 && <BeatsTab />}
       {tab === 1 && <ReservationsTab />}
