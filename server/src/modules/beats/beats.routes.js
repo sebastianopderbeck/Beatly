@@ -11,6 +11,7 @@ import {
   handleUpdateBeat,
   handlePublishBeat,
   handleUnpublishBeat,
+  handleDeleteBeat,
 } from './beats.handlers.js'
 import { handleUploadAudio, handleUploadCover } from './uploads.handlers.js'
 
@@ -34,3 +35,4 @@ beatmakerBeatsRouter.post('/beats/uploads/cover', upload.single('file'), handleU
 beatmakerBeatsRouter.patch('/beats/:id', validate(beatSchemas.updateBeatBody), handleUpdateBeat)
 beatmakerBeatsRouter.post('/beats/:id/publish', handlePublishBeat)
 beatmakerBeatsRouter.post('/beats/:id/unpublish', handleUnpublishBeat)
+beatmakerBeatsRouter.delete('/beats/:id', handleDeleteBeat)

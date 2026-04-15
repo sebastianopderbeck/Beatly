@@ -20,6 +20,11 @@ import {
   Avatar,
   Stack,
   Alert,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
 } from '@mui/material'
 import {
   Add,
@@ -32,6 +37,7 @@ import {
   Email,
   PlayArrow,
   Pause,
+  Delete,
 } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext.jsx'
@@ -58,6 +64,8 @@ const BeatsTab = () => {
   const [loading, setLoading] = useState(true)
   const [anchorEl, setAnchorEl] = useState(null)
   const [selectedBeat, setSelectedBeat] = useState(null)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
   const navigate = useNavigate()
   const { currentBeatId, status, progress, play, pause } = usePreviewPlayer()
 
@@ -96,6 +104,22 @@ const BeatsTab = () => {
       console.error(err)
     }
     setAnchorEl(null)
+  }
+
+  const handleDeleteClick = () => {
+    setAnchorEl(null)
+    setDeleteError(null)
+    setDeleteDialogOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    try {
+      await beatmakerApi.deleteBeat(selectedBeat.id)
+      setBeats((prev) => prev.filter((b) => b.id !== selectedBeat.id))
+      setDeleteDialogOpen(false)
+    } catch (err) {
+      setDeleteError(err.message)
+    }
   }
 
   if (loading) return <Typography color="text.secondary">Cargando beats...</Typography>
@@ -236,7 +260,33 @@ const BeatsTab = () => {
             <VisibilityOff sx={{ mr: 1 }} fontSize="small" /> Despublicar
           </MenuItem>
         )}
+        {(selectedBeat?.status === 'draft' || selectedBeat?.status === 'unpublished') && (
+          <MenuItem onClick={handleDeleteClick} sx={{ color: 'error.main' }}>
+            <Delete sx={{ mr: 1 }} fontSize="small" /> Eliminar
+          </MenuItem>
+        )}
       </Menu>
+
+      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
+        <DialogTitle>Eliminar beat</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            ¿Estás seguro de que querés eliminar &quot;{selectedBeat?.title}&quot;? Esta acción no
+            se puede deshacer.
+          </DialogContentText>
+          {deleteError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {deleteError}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteDialogOpen(false)}>Cancelar</Button>
+          <Button onClick={handleDeleteConfirm} color="error" variant="contained">
+            Eliminar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   )
 }
