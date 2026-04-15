@@ -1,11 +1,13 @@
-import { AppBar, Toolbar, Typography, Button, Box, Container, IconButton } from '@mui/material'
-import { MusicNote } from '@mui/icons-material'
+import { AppBar, Toolbar, Typography, Button, Box, Container, IconButton, Tooltip } from '@mui/material'
+import { MusicNote, DarkMode, LightMode } from '@mui/icons-material'
 import { useNavigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext.jsx'
+import { useColorMode } from '../../contexts/ColorModeContext.jsx'
 
 const Layout = () => {
   const navigate = useNavigate()
   const { isAuthenticated, isBeatmaker, logout } = useAuth()
+  const { mode, toggleColorMode } = useColorMode()
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -24,6 +26,12 @@ const Layout = () => {
           </Typography>
 
           <Box sx={{ flexGrow: 1 }} />
+
+          <Tooltip title={mode === 'dark' ? 'Modo claro' : 'Modo oscuro'}>
+            <IconButton onClick={toggleColorMode} color="inherit" sx={{ mr: 1 }}>
+              {mode === 'dark' ? <LightMode /> : <DarkMode />}
+            </IconButton>
+          </Tooltip>
 
           {isAuthenticated ? (
             <>

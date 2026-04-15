@@ -260,6 +260,11 @@ const BeatsTab = () => {
             <VisibilityOff sx={{ mr: 1 }} fontSize="small" /> Despublicar
           </MenuItem>
         )}
+        {selectedBeat?.status === 'unpublished' && (
+          <MenuItem onClick={handlePublish}>
+            <Visibility sx={{ mr: 1 }} fontSize="small" /> Volver a publicar
+          </MenuItem>
+        )}
         {(selectedBeat?.status === 'draft' || selectedBeat?.status === 'unpublished') && (
           <MenuItem onClick={handleDeleteClick} sx={{ color: 'error.main' }}>
             <Delete sx={{ mr: 1 }} fontSize="small" /> Eliminar
