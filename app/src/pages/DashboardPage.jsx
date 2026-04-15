@@ -30,9 +30,12 @@ import {
   Cancel,
   Phone,
   Email,
+  PlayArrow,
+  Pause,
 } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext.jsx'
+import { usePreviewPlayer } from '../contexts/PreviewPlayerContext.jsx'
 import { beatmakerApi } from '../services/api.js'
 
 const STATUS_LABELS = {
@@ -56,6 +59,7 @@ const BeatsTab = () => {
   const [anchorEl, setAnchorEl] = useState(null)
   const [selectedBeat, setSelectedBeat] = useState(null)
   const navigate = useNavigate()
+  const { currentBeatId, status, progress, play, pause } = usePreviewPlayer()
 
   useEffect(() => {
     beatmakerApi
@@ -108,7 +112,7 @@ const BeatsTab = () => {
       </Box>
     )
   }
-
+    console.log(beats)
   return (
     <>
       <TableContainer>
@@ -129,11 +133,78 @@ const BeatsTab = () => {
                 <TableRow key={beat.id} hover>
                   <TableCell>
                     <Stack direction="row" spacing={2} alignItems="center">
-                      <Avatar
-                        src={beat.cover_url}
-                        variant="rounded"
-                        sx={{ width: 48, height: 48 }}
-                      />
+                      <Box sx={{ position: 'relative', width: 48, height: 48, flexShrink: 0 }}>
+                        <Box
+                          component="img"
+                          src={beat.cover_url || '/placeholder-cover.png'}
+                          alt={beat.title}
+                          sx={{
+                            width: 48,
+                            height: 48,
+                            borderRadius: 1,
+                            objectFit: 'cover',
+                            filter:
+                              currentBeatId === beat.id && status === 'playing'
+                                ? 'brightness(0.5)'
+                                : 'none',
+                            transition: 'filter 0.2s',
+                          }}
+                        />
+                        {beat.preview_url && (
+                          <IconButton
+                            size="small"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              currentBeatId === beat.id && status === 'playing'
+                                ? pause()
+                                : play(beat.id, beat.preview_url)
+                            }}
+                            sx={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              transform: 'translate(-50%, -50%)',
+                              bgcolor: 'rgba(0,0,0,0.5)',
+                              color: 'white',
+                              p: 0.5,
+                              '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' },
+                            }}
+                          >
+                            {currentBeatId === beat.id && status === 'loading' ? (
+                              <Box
+                                sx={{
+                                  width: 16,
+                                  height: 16,
+                                  border: '2px solid white',
+                                  borderTopColor: 'transparent',
+                                  borderRadius: '50%',
+                                  animation: 'spin 1s linear infinite',
+                                  '@keyframes spin': { to: { transform: 'rotate(360deg)' } },
+                                }}
+                              />
+                            ) : currentBeatId === beat.id && status === 'playing' ? (
+                              <Pause fontSize="small" />
+                            ) : (
+                              <PlayArrow fontSize="small" />
+                            )}
+                          </IconButton>
+                        )}
+                        {currentBeatId === beat.id &&
+                          (status === 'playing' || status === 'paused') && (
+                            <Box
+                              sx={{
+                                position: 'absolute',
+                                bottom: 0,
+                                left: 0,
+                                width: `${progress * 100}%`,
+                                height: 3,
+                                bgcolor: 'primary.main',
+                                borderRadius: '0 0 4px 4px',
+                                transition: 'width 0.3s linear',
+                              }}
+                            />
+                          )}
+                      </Box>
                       <Typography fontWeight={600}>{beat.title}</Typography>
                     </Stack>
                   </TableCell>

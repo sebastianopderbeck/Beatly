@@ -92,6 +92,14 @@ export const update = (id, data) =>
     .returning('*')
     .then((r) => r[0])
 
+export const countByBeatmakerAndSlugPrefix = (beatmakerId, slugPrefix) =>
+  db('beats')
+    .where('beatmaker_id', beatmakerId)
+    .andWhere('slug', 'like', `${slugPrefix}%`)
+    .count('id as total')
+    .first()
+    .then((r) => parseInt(r.total, 10))
+
 export const getLicensesForBeat = (beatId) =>
   db('licenses').where({ beat_id: beatId, is_active: true }).orderBy('price_amount', 'asc')
 

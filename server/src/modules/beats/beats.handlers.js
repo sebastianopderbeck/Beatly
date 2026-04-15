@@ -80,7 +80,7 @@ export const handleGetMyBeats = async (req, res, next) => {
 
 export const handleCreateBeat = async (req, res, next) => {
   try {
-    const slug = req.body.title
+    const baseSlug = req.body.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
@@ -89,6 +89,10 @@ export const handleCreateBeat = async (req, res, next) => {
       req.body
 
     const beatmakerId = req.user.sub
+
+    // Ensure unique slug per beatmaker
+    const existing = await repo.countByBeatmakerAndSlugPrefix(beatmakerId, baseSlug)
+    const slug = existing > 0 ? `${baseSlug}-${existing + 1}` : baseSlug
 
     // We use a temporary ID to build storage keys, then replace after insert
     const tempBeatId = randomUUID()
@@ -121,6 +125,14 @@ export const handleCreateBeat = async (req, res, next) => {
       }
     }
 
+    // Generate preview by copying master to a public preview path
+    let previewUrl = ''
+    if (await storage.exists(masterStorageKey)) {
+      const previewKey = `previews/${beatmakerId}/${tempBeatId}/preview.mp3`
+      const result = await storage.copy(masterStorageKey, previewKey)
+      previewUrl = result.url
+    }
+
     const beat = await repo.create({
       title,
       category_id,
@@ -129,6 +141,7 @@ export const handleCreateBeat = async (req, res, next) => {
       slug,
       status: 'draft',
       cover_url: coverUrl,
+      preview_url: previewUrl,
       master_storage_key: masterStorageKey,
       preview_start_seconds: preview_start_seconds || 30,
     })

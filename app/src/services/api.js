@@ -9,8 +9,9 @@ export const setAccessToken = (token) => {
 export const getAccessToken = () => accessToken
 
 const request = async (path, options = {}) => {
+  const isFormData = options.body instanceof FormData
   const headers = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...options.headers,
   }
 
@@ -107,6 +108,16 @@ export const authApi = {
 // === Beatmaker API ===
 
 export const beatmakerApi = {
+  uploadAudio: (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return request('/me/beats/uploads/audio', { method: 'POST', body: formData })
+  },
+  uploadCover: (file) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return request('/me/beats/uploads/cover', { method: 'POST', body: formData })
+  },
   getMyBeats: (params) => {
     const query = new URLSearchParams(params).toString()
     return request(`/me/beats?${query}`)

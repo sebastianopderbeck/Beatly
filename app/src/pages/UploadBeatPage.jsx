@@ -388,14 +388,17 @@ const UploadBeatPage = () => {
     setSubmitting(true)
 
     try {
-      // TODO: Real upload via POST /me/beats/uploads/audio and /cover
-      // For now, use placeholder IDs
+      const [audioResult, coverResult] = await Promise.all([
+        beatmakerApi.uploadAudio(audioFile),
+        beatmakerApi.uploadCover(coverFile),
+      ])
+
       const beat = await beatmakerApi.createBeat({
         title: metadata.title,
         category_id: metadata.category_id,
         bpm: metadata.bpm ? parseInt(metadata.bpm, 10) : undefined,
-        cover_upload_id: '00000000-0000-0000-0000-000000000000', // placeholder
-        master_upload_id: '00000000-0000-0000-0000-000000000000', // placeholder
+        cover_upload_id: coverResult.upload_id,
+        master_upload_id: audioResult.upload_id,
         preview_start_seconds: metadata.preview_start_seconds,
         licenses: licenses.map((l) => ({
           type: l.type,
