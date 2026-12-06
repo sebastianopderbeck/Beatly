@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import multer from 'multer'
-import { beatSchemas } from '@groovealo/shared'
+import { beatSchemas } from '@beatly/shared'
 import { validate } from '../../middleware/validate.js'
 import { authenticateToken, authorizeRole } from '../../middleware/auth.js'
 import {

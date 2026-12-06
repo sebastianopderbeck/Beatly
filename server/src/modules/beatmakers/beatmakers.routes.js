@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { authenticateToken, authorizeRole } from '../../middleware/auth.js'
 import { validate } from '../../middleware/validate.js'
-import { beatmakerSchemas } from '@groovealo/shared'
+import { beatmakerSchemas } from '@beatly/shared'
 import { handleGetProfile, handleUpdateProfile, handleGetStore } from './beatmakers.handlers.js'
 
 // Public: store page

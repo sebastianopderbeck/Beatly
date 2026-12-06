@@ -1,4 +1,4 @@
-import { LIMITS } from '@groovealo/shared'
+import { LIMITS } from '@beatly/shared'
 
 const capitalize = (str) =>
   str

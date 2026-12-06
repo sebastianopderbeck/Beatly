@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { categorySchemas } from '@groovealo/shared'
+import { categorySchemas } from '@beatly/shared'
 import { validate } from '../../middleware/validate.js'
 import { authenticateToken, authorizeRole } from '../../middleware/auth.js'
 import {
