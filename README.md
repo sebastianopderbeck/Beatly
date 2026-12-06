@@ -350,4 +350,4 @@ The [`specs/`](specs/) folder holds the spec-driven development (SDD) documentat
 
 ## License
 
-Private. There is no LICENSE file in the repository.
+Released under the [MIT License](LICENSE).
