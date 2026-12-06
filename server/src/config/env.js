@@ -13,7 +13,7 @@ export const env = {
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
 
   // Database
-  databaseUrl: process.env.DATABASE_URL || 'postgres://localhost:5432/groovealo',
+  databaseUrl: process.env.DATABASE_URL || 'postgres://localhost:5432/beatly',
 
   // JWT
   jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-me',
@@ -24,7 +24,7 @@ export const env = {
   r2AccountId: process.env.R2_ACCOUNT_ID,
   r2AccessKeyId: process.env.R2_ACCESS_KEY_ID,
   r2SecretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-  r2Bucket: process.env.R2_BUCKET || 'groovealo',
+  r2Bucket: process.env.R2_BUCKET || 'beatly',
   r2PublicUrl: process.env.R2_PUBLIC_URL || '',
 
   // Redis
@@ -32,5 +32,5 @@ export const env = {
 
   // Email
   resendApiKey: process.env.RESEND_API_KEY,
-  emailFrom: process.env.EMAIL_FROM || 'noreply@groovealo.com',
+  emailFrom: process.env.EMAIL_FROM || 'noreply@beatly.com',
 }
