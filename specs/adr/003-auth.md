@@ -162,7 +162,7 @@ Implementación: `express-rate-limit` con store en Redis (reutilizamos el Redis 
 
 ```javascript
 cors({
-  origin: ['https://groovealo.com'],
+  origin: ['https://beatly.com'],
   credentials: true,           // para enviar cookies
   methods: ['GET', 'POST', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']

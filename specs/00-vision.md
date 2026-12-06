@@ -1,6 +1,6 @@
 # 00 — Visión del producto
 
-> Documento raíz del proyecto **Groovealo**.
+> Documento raíz del proyecto **Beatly**.
 > Fuente de verdad de *por qué* existe la aplicación. Cualquier feature debe poder trazarse hasta acá.
 
 ---

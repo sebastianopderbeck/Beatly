@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Groovealo is a marketplace for music beats. Producers (beatmakers) publish beats and singers discover, preview, and reserve them under different license types (basic/premium/exclusive). Built as a JavaScript monorepo with npm workspaces.
+Beatly is a marketplace for music beats. Producers (beatmakers) publish beats and singers discover, preview, and reserve them under different license types (basic/premium/exclusive). Built as a JavaScript monorepo with npm workspaces.
 
 ## Commands
 
@@ -40,9 +40,9 @@ npx vitest run <file>    # Run a single test file
 
 Three npm workspaces at the project root:
 
-- **`shared/`** (`@groovealo/shared`) — Zod schemas and constants shared between frontend and backend. Importable via `@groovealo/shared/schemas` and `@groovealo/shared/constants`.
-- **`server/`** (`@groovealo/server`) — Node.js + Express backend. PostgreSQL via Knex, Redis via BullMQ.
-- **`app/`** (`@groovealo/app`) — React 18 + Vite 5 frontend. Material UI 5 with dark theme. PWA-enabled.
+- **`shared/`** (`@beatly/shared`) — Zod schemas and constants shared between frontend and backend. Importable via `@beatly/shared/schemas` and `@beatly/shared/constants`.
+- **`server/`** (`@beatly/server`) — Node.js + Express backend. PostgreSQL via Knex, Redis via BullMQ.
+- **`app/`** (`@beatly/app`) — React 18 + Vite 5 frontend. Material UI 5 with dark theme. PWA-enabled.
 
 ### Backend Module Pattern
 
@@ -111,4 +111,4 @@ Consult these before implementing features to align with design decisions.
 
 ## Environment
 
-Copy `.env.example` to `.env` at the project root. Docker Compose provides PostgreSQL 16 (`localhost:5432`, user: `groovealo`, db: `groovealo`) and Redis 7 (`localhost:6379`).
+Copy `.env.example` to `.env` at the project root. Docker Compose provides PostgreSQL 16 (`localhost:5432`, user: `beatly`, db: `beatly`) and Redis 7 (`localhost:6379`).

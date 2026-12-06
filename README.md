@@ -1,4 +1,4 @@
-# Groovealo
+# Beatly
 
 Marketplace de beats musicales. Los productores (beatmakers) publican sus beats y los cantantes los descubren, escuchan previews y reservan bajo distintos tipos de licencia.
 
@@ -27,7 +27,7 @@ Marketplace de beats musicales. Los productores (beatmakers) publican sus beats 
 ## Estructura del proyecto
 
 ```
-groovealo/
+beatly/
 ├── shared/              ← Tipos, schemas Zod, constantes compartidas
 │   └── src/
 │       ├── schemas/     ← beat.schema.js, license.schema.js, etc.
@@ -75,7 +75,7 @@ routes.js → handlers.js → service.js → repository.js
 
 ```bash
 git clone <repo-url>
-cd groovealo
+cd beatly
 ```
 
 ### 2. Instalar dependencias
@@ -94,18 +94,18 @@ Editar `.env` con tus credenciales. Las variables requeridas:
 
 | Variable | Descripción | Default desarrollo |
 |---|---|---|
-| `DATABASE_URL` | Connection string PostgreSQL | `postgres://groovealo:groovealo_dev_2024@localhost:5432/groovealo` |
+| `DATABASE_URL` | Connection string PostgreSQL | `postgres://beatly:beatly_dev_2024@localhost:5432/beatly` |
 | `JWT_SECRET` | Secreto para firmar tokens JWT | (cambiar obligatorio) |
 | `JWT_EXPIRES_IN` | TTL del access token | `15m` |
 | `REFRESH_TOKEN_EXPIRES_DAYS` | TTL del refresh token en días | `30` |
 | `R2_ACCOUNT_ID` | Cloudflare R2 account ID | — |
 | `R2_ACCESS_KEY_ID` | Cloudflare R2 access key | — |
 | `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key | — |
-| `R2_BUCKET` | Nombre del bucket R2 | `groovealo` |
+| `R2_BUCKET` | Nombre del bucket R2 | `beatly` |
 | `R2_PUBLIC_URL` | URL pública del CDN | — |
 | `REDIS_URL` | Connection string Redis | `redis://localhost:6379` |
 | `RESEND_API_KEY` | API key de Resend | — |
-| `EMAIL_FROM` | Dirección de email remitente | `noreply@groovealo.com` |
+| `EMAIL_FROM` | Dirección de email remitente | `noreply@beatly.com` |
 | `API_PORT` | Puerto del backend | `3001` |
 | `CORS_ORIGIN` | URL del frontend (CORS) | `http://localhost:5173` |
 

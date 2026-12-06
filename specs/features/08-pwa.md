@@ -28,8 +28,8 @@ Archivo: `public/manifest.json`
 
 ```json
 {
-  "name": "Groovealo",
-  "short_name": "Groovealo",
+  "name": "Beatly",
+  "short_name": "Beatly",
   "description": "Marketplace de beats. Descubrí, escuchá y reservá.",
   "start_url": "/",
   "display": "standalone",

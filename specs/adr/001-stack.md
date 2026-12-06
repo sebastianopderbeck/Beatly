@@ -2,7 +2,7 @@
 
 > **Estado:** Aceptada
 > **Fecha:** 2026-04-13
-> **Contexto:** Definir el stack, la estructura de carpetas y las convenciones del proyecto Groovealo.
+> **Contexto:** Definir el stack, la estructura de carpetas y las convenciones del proyecto Beatly.
 
 ---
 
@@ -44,7 +44,7 @@
 **Monorepo con workspaces de npm**. Razón: frontend y backend comparten tipos (Zod schemas) y el proyecto es un solo equipo.
 
 ```
-groovealo/
+beatly/
 ├── specs/                      ← specs SDD (ya creada)
 ├── shared/                     ← tipos, schemas Zod, constantes
 │   ├── src/
