@@ -31,7 +31,7 @@ import {
 } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 import { publicApi, beatmakerApi } from '../services/api.js'
-import { LICENSE_TYPES, CURRENCIES } from '@groovealo/shared'
+import { LICENSE_TYPES, CURRENCIES } from '@beatly/shared'
 
 const STEPS = ['Archivos', 'Metadatos', 'Licencias']
 

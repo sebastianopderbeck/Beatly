@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORIES } from '@groovealo/shared'
+import { DEFAULT_CATEGORIES } from '@beatly/shared'
 
 export const seed = async (knex) => {
   // Upsert: insert only if slug doesn't exist

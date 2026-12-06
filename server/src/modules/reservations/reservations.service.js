@@ -2,7 +2,7 @@ import { AppError } from '../../middleware/error-handler.js'
 import * as repo from './reservations.repository.js'
 import * as beatsRepo from '../beats/beats.repository.js'
 import { db } from '../../db/connection.js'
-import { RESERVATION_STATUS, LICENSE_TYPES, BEAT_STATUS } from '@groovealo/shared'
+import { RESERVATION_STATUS, LICENSE_TYPES, BEAT_STATUS } from '@beatly/shared'
 
 const buildWhatsAppUrl = (beatmakerPhone, { beatTitle, categoryLabel, bpm, licenseType, price, currency, buyerName, buyerMessage }) => {
   const phone = beatmakerPhone.replace('+', '')

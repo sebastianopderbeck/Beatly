@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { authenticateToken, authorizeRole } from '../../middleware/auth.js'
 import { validate } from '../../middleware/validate.js'
-import { licenseSchemas } from '@groovealo/shared'
+import { licenseSchemas } from '@beatly/shared'
 import {
   handleCreateLicense,
   handleUpdateLicense,

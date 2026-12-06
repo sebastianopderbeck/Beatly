@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { reservationSchemas } from '@groovealo/shared'
+import { reservationSchemas } from '@beatly/shared'
 import { validate } from '../../middleware/validate.js'
 import { authenticateToken, authorizeRole } from '../../middleware/auth.js'
 import {

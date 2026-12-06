@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "groovealo",
+      "name": "beatly",
       "devDependencies": {
         "concurrently": "^8.2.2",
         "eslint": "^8.57.0",
@@ -15,12 +15,12 @@
       },
     },
     "app": {
-      "name": "@groovealo/app",
+      "name": "@beatly/app",
       "version": "0.1.0",
       "dependencies": {
         "@emotion/react": "^11.11.4",
         "@emotion/styled": "^11.11.5",
-        "@groovealo/shared": "*",
+        "@beatly/shared": "*",
         "@mui/icons-material": "^5.15.15",
         "@mui/material": "^5.15.15",
         "react": "^18.3.1",
@@ -34,10 +34,10 @@
       },
     },
     "server": {
-      "name": "@groovealo/server",
+      "name": "@beatly/server",
       "version": "0.1.0",
       "dependencies": {
-        "@groovealo/shared": "*",
+        "@beatly/shared": "*",
         "bcryptjs": "^3.0.3",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",
@@ -52,7 +52,7 @@
       },
     },
     "shared": {
-      "name": "@groovealo/shared",
+      "name": "@beatly/shared",
       "version": "0.1.0",
       "dependencies": {
         "zod": "^3.23.0",
@@ -282,11 +282,11 @@
 
     "@eslint/js": ["@eslint/js@8.57.1", "", {}, ""],
 
-    "@groovealo/app": ["@groovealo/app@workspace:app"],
+    "@beatly/app": ["@beatly/app@workspace:app"],
 
-    "@groovealo/server": ["@groovealo/server@workspace:server"],
+    "@beatly/server": ["@beatly/server@workspace:server"],
 
-    "@groovealo/shared": ["@groovealo/shared@workspace:shared"],
+    "@beatly/shared": ["@beatly/shared@workspace:shared"],
 
     "@humanwhocodes/config-array": ["@humanwhocodes/config-array@0.13.0", "", { "dependencies": { "@humanwhocodes/object-schema": "^2.0.3", "debug": "^4.3.1", "minimatch": "^3.0.5" } }, ""],
 
