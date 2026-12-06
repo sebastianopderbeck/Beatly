@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
-        name: 'Groovealo',
-        short_name: 'Groovealo',
+        name: 'Beatly',
+        short_name: 'Beatly',
         description: 'Marketplace de beats. Descubrí, escuchá y reservá.',
         start_url: '/',
         display: 'standalone',
@@ -26,7 +26,7 @@ export default defineConfig({
       workbox: {
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/cdn\.groovealo\.com\/covers\//,
+            urlPattern: /^https:\/\/cdn\.beatly\.com\/covers\//,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'covers-cache',
