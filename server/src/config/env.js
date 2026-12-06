@@ -11,6 +11,7 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.API_PORT || '3001', 10),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  storageDir: resolve(__dirname, '../../..', process.env.STORAGE_DIR || 'server/storage'),
 
   // Database
   databaseUrl: process.env.DATABASE_URL || 'postgres://localhost:5432/beatly',
