@@ -37,10 +37,10 @@ The project is a JavaScript monorepo (npm workspaces) with a React frontend, an 
 | Query builder and migrations | Knex 3 |
 | Validation | Zod 3 (schemas in `@beatly/shared`, applied by the API) |
 | Auth | JWT access token (jsonwebtoken) and rotating refresh token in an HttpOnly cookie; passwords hashed with bcryptjs |
-| File uploads | multer (in memory) |
+| File uploads | multer (in memory), then saved to the local disk |
 | Tooling | ESLint 8, Prettier 3, Vitest 1, concurrently |
 
-The ADRs in [`specs/adr/`](specs/adr/) also plan Cloudflare R2 storage, BullMQ jobs on Redis, ffmpeg preview generation, sharp image processing, Resend email, and Playwright end-to-end tests. None of these is implemented yet; the Redis container and the related environment variables are there for that work.
+The ADRs in [`specs/adr/`](specs/adr/) also plan Cloudflare R2 storage, BullMQ jobs on Redis, ffmpeg preview generation, sharp image processing, Resend email, and Playwright end-to-end tests. None of these is implemented yet; the Redis container and the related environment variables are there for that work. Until R2 lands, the API keeps files on the local disk, see [File storage](#file-storage).
 
 ## Project structure
 
@@ -56,13 +56,15 @@ Beatly/
 │       ├── services/      api.js: fetch client with automatic token refresh
 │       └── utils/         MUI theme (light and dark)
 ├── server/                Express API (@beatly/server)
-│   └── src/
-│       ├── modules/       auth, beatmakers, beats, categories, licenses, reservations
-│       ├── middleware/    JWT auth and roles, Zod validation, error handler
-│       ├── db/            Knex config, connection, migrations, seeds
-│       ├── config/        env.js: environment variables and defaults
-│       ├── app.js         Express app and route mounting
-│       └── server.js      Entry point
+│   ├── src/
+│   │   ├── modules/       auth, beatmakers, beats, categories, licenses, reservations
+│   │   ├── middleware/    JWT auth and roles, Zod validation, error handler
+│   │   ├── storage/       File storage on the local disk and the /public/files route
+│   │   ├── db/            Knex config, connection, migrations, seeds
+│   │   ├── config/        env.js: environment variables and defaults
+│   │   ├── app.js         Express app and route mounting
+│   │   └── server.js      Entry point
+│   └── storage/           Uploaded files, created at runtime and ignored by git
 ├── shared/                Zod schemas and constants used by the API and the app (@beatly/shared)
 │   └── src/
 │       ├── schemas/       auth, beat, beatmaker, category, license, reservation
@@ -92,8 +94,6 @@ Routes declare the Express routers and attach the auth and validation middleware
 
 ## Getting started
 
-> **Note:** the API does not start from a fresh clone, because the storage module it imports (`server/src/storage/`) is not in the repository. Migrations and seeds work. See [Known limitations](#known-limitations).
-
 ### 1. Clone and install
 
 ```bash
@@ -119,6 +119,7 @@ The API loads `.env` from the repository root (see `server/src/config/env.js`), 
 | `NODE_ENV` | No | `development` | When set to `production`, the refresh token cookie gets the `Secure` flag. |
 | `API_PORT` | No | `3001` | API port. The Vite proxy always targets `http://localhost:3001`, so update `app/vite.config.js` if you change it. |
 | `CORS_ORIGIN` | No | `http://localhost:5173` | Origin allowed by CORS, with credentials. |
+| `STORAGE_DIR` | No | `server/storage` | Folder for uploaded files, absolute or relative to the repository root. See [File storage](#file-storage). |
 | `R2_ACCOUNT_ID` | No | None | Cloudflare R2 account ID, for the planned R2 storage. Not used by the committed code. |
 | `R2_ACCESS_KEY_ID` | No | None | Cloudflare R2 access key. Not used by the committed code. |
 | `R2_SECRET_ACCESS_KEY` | No | None | Cloudflare R2 secret key. Not used by the committed code. |
@@ -237,7 +238,7 @@ Code style is enforced with Prettier (no semicolons, single quotes, trailing com
 
 ## Testing
 
-`npm test` runs Vitest from the root without a config file, so it uses Vitest's default pattern and picks up files such as `*.test.js`, `*.spec.js`, or `*.test.jsx` anywhere outside `node_modules`. There are no tests in the repository yet, so the command currently exits with "No test files found".
+`npm test` runs Vitest from the root without a config file, so it uses Vitest's default pattern and picks up files such as `*.test.js`, `*.spec.js`, or `*.test.jsx` anywhere outside `node_modules`. The only tests so far cover the storage module, next to its sources in `server/src/storage/`.
 
 To run a single test file:
 
@@ -271,7 +272,7 @@ Health check: `GET /api/v1/health`.
 | `GET` | `/public/beats/:beatmakerSlug/:beatSlug` | A published beat with its active licenses. |
 | `GET` | `/public/stores/:slug` | A beatmaker's public profile and published beats. |
 | `POST` | `/public/reservations` | Reserve a beat: `beat_id`, `license_id`, `buyer_name`, `buyer_contact_channel` (`email` or `whatsapp`), `buyer_contact_value`, optional `buyer_message`. Returns `contact_redirect_url` for WhatsApp. |
-| `GET` | `/public/files/*` | Uploaded files (previews, covers). Served by the storage module that is missing from the repository. |
+| `GET` | `/public/files/*` | Previews and covers from the local storage, with range requests. Masters and uploaded audio answer 404. |
 
 ### Auth
 
@@ -326,6 +327,28 @@ The full contract in [`specs/contracts/api.md`](specs/contracts/api.md) also des
 - **Auto-refresh**: when a request gets a 401 and the app holds an access token, the API client calls `/auth/refresh` once and retries the request. On page load, the app calls `/auth/refresh` to restore the session.
 - **Roles**: `beatmaker`, `buyer`, and `platform_admin`, each stored in its own table (`beatmakers`, `buyers`, `platform_admins`), so login takes the role explicitly. Passwords are hashed with bcryptjs (12 rounds). Suspended beatmakers cannot log in.
 
+## File storage
+
+The API keeps uploaded files on its local disk, in `server/storage/` by default; set `STORAGE_DIR` to use another folder. The folder is created on the first upload and ignored by git. Each file has a key, its path inside that folder, following the layout planned in [ADR-002](specs/adr/002-storage-audio.md):
+
+| Key | Written when | Served |
+|---|---|---|
+| `uploads/<upload_id>/original.<ext>` | An audio file is uploaded | No |
+| `uploads/<upload_id>/cover.<ext>` | A cover is uploaded | Yes |
+| `masters/<beatmaker_id>/<id>/master.mp3` | A beat is created, moved from the audio upload (also for WAV files) | No |
+| `previews/<beatmaker_id>/<id>/preview.mp3` | A beat is created, copied from the master | Yes |
+| `covers/<beatmaker_id>/<id>/cover.<ext>` | A beat is created, moved from the cover upload | Yes |
+
+`<id>` is a random UUID generated when the beat is created, not the beat's ID. Served files are available at `/api/v1/public/files/<key>`, the URL the API stores in `preview_url` and `cover_url`. Any other key, and any key with `..` or empty segments, answers 404. Deleting a beat deletes its master, preview, and cover.
+
+The code in `server/src/storage/` has three parts:
+
+- `index.js` exports `storage`, the driver in use. Today it is always the local driver.
+- `local.driver.js` implements `put(key, buffer, mimeType)`, `exists(key)`, `move(fromKey, toKey)`, `copy(fromKey, toKey)`, and `delete(key)`. `put`, `move`, and `copy` resolve to `{ url }`, and `delete` ignores missing files. The local driver ignores `mimeType`; files are served with the content type of their extension.
+- `files.routes.js` exports `filesRouter`, mounted at `/api/v1/public/files`.
+
+The planned R2 storage would be another driver with the same five methods, returning CDN URLs, selected in `index.js`.
+
 ## Design docs
 
 The [`specs/`](specs/) folder holds the spec-driven development (SDD) documentation, in Spanish. Check it before implementing a feature; parts of it describe planned work.
@@ -338,7 +361,7 @@ The [`specs/`](specs/) folder holds the spec-driven development (SDD) documentat
 
 ## Known limitations
 
-- **Missing storage module**: `server/src/app.js` and the beats module import `server/src/storage/files.routes.js` and `server/src/storage/index.js`, but the `storage/` pattern in `.gitignore` keeps that folder out of the repository, so the API fails to start with a module-not-found error. To run it, provide a module that exports `filesRouter` (mounted at `/api/v1/public/files`, serving files at `/api/v1/public/files/<key>`) and a `storage` object with `put(key, buffer, mimeType)`, `exists(key)`, `move(fromKey, toKey)`, `copy(fromKey, toKey)`, and `delete(key)`, where `put`, `move`, and `copy` resolve to `{ url }`.
+- **Local storage only**: files live on the disk of the machine that runs the API, so several API instances do not share them, and a container needs a persistent volume for `STORAGE_DIR`. Uploads that never become a beat stay under `uploads/`, and creating a beat leaves its empty upload folders behind; nothing cleans them up yet.
 - **Build**: `npm run build` fails because the `shared` and `server` workspaces have no `build` script. Use `npm run build:app` for the frontend; the API runs from source with `npm run start -w server`.
 - **Previews are not trimmed**: when a beat is created, the API copies the full master to the public preview path. The player plays the first 15 seconds of that file and ignores the preview window chosen in the upload wizard.
 - **PWA icons**: the manifest and `index.html` reference `/icons/icon-192.png` and `/icons/icon-512.png`, but there is no `app/public/` folder with them.
