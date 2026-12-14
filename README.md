@@ -2,6 +2,8 @@
 
 A marketplace for music beats: beatmakers publish their beats, and singers discover them, play previews, and reserve them under different license types.
 
+![Beatly catalog with sample data](docs/screenshot.png)
+
 ## Overview
 
 Beatly connects producers (beatmakers) with singers. Each beatmaker gets a public store page and a dashboard to upload beats, price them under up to three license types, and follow up on incoming reservations. Visitors browse a global catalog, filter it by category, play short previews, and reserve a beat by leaving an email address or a WhatsApp number, with no account needed.
